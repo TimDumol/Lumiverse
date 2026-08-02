@@ -3716,6 +3716,21 @@ async function runGeneration(
         }
       }
 
+      if (lifecycle.councilNamedResults?.["grammar_correction"]) {
+        try {
+          const correctionObj = JSON.parse(lifecycle.councilNamedResults["grammar_correction"]);
+          if (correctionObj && typeof correctionObj === 'object' && correctionObj.needs_correction && correctionObj.corrections) {
+            fullContent += `\n\n<lumiaooc name="Grammar Checker">${correctionObj.corrections}</lumiaooc>`;
+          } else if (typeof correctionObj === 'string' && correctionObj.trim()) {
+            fullContent += `\n\n<lumiaooc name="Grammar Checker">${correctionObj.trim()}</lumiaooc>`;
+          }
+        } catch (e) {
+          if (lifecycle.councilNamedResults["grammar_correction"].trim()) {
+             fullContent += `\n\n<lumiaooc name="Grammar Checker">${lifecycle.councilNamedResults["grammar_correction"]}</lumiaooc>`;
+          }
+        }
+      }
+
       let messageId: string | undefined;
 
       if (lifecycle.targetMessageId && lifecycle.targetSwipeIdx != null) {
