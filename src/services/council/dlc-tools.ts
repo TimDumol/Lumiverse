@@ -31,7 +31,7 @@ export function getDLCTools(userId: string): RuntimeCouncilToolDefinition[] {
     .query(
       `SELECT lt.* FROM loom_tools lt
        JOIN packs p ON lt.pack_id = p.id
-       WHERE p.user_id = ? AND lt.store_in_deliberation = 1
+       WHERE p.user_id = ?
        ORDER BY lt.sort_order ASC`
     )
     .all(userId) as any[];
@@ -45,6 +45,6 @@ export function getDLCTools(userId: string): RuntimeCouncilToolDefinition[] {
     prompt: row.prompt || "",
     inputSchema: parseSchemaSafe(row.input_schema),
     resultVariable: row.result_variable || undefined,
-    storeInDeliberation: true,
+    storeInDeliberation: !!row.store_in_deliberation,
   }));
 }
