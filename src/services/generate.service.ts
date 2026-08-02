@@ -3268,6 +3268,21 @@ async function runGeneration(
       }
     }
 
+    if (lifecycle.councilNamedResults?.["grammar_correction"]) {
+      try {
+        const correctionObj = JSON.parse(lifecycle.councilNamedResults["grammar_correction"]);
+        if (correctionObj && typeof correctionObj === 'object' && correctionObj.needs_correction && correctionObj.corrections) {
+          closedContent += `\n\n<lumiaooc name="Grammar Checker">${correctionObj.corrections}</lumiaooc>`;
+        } else if (typeof correctionObj === 'string' && correctionObj.trim()) {
+          closedContent += `\n\n<lumiaooc name="Grammar Checker">${correctionObj.trim()}</lumiaooc>`;
+        }
+      } catch (e) {
+        if (lifecycle.councilNamedResults["grammar_correction"].trim()) {
+           closedContent += `\n\n<lumiaooc name="Grammar Checker">${lifecycle.councilNamedResults["grammar_correction"]}</lumiaooc>`;
+        }
+      }
+    }
+
     let messageId: string | undefined;
     if (lifecycle.targetMessageId && lifecycle.targetSwipeIdx != null) {
       const updated = chatsSvc.updateSwipe(
@@ -3575,9 +3590,25 @@ async function runGeneration(
       // continuation rounds and doesn't re-enter the planning phase. This text
       // rendering is used for the legacy continuation and as the context
       // summary handed to extension tools during execution.
+      let finalFullContent = fullContent;
+      if (lifecycle.councilNamedResults?.["grammar_correction"]) {
+        try {
+          const correctionObj = JSON.parse(lifecycle.councilNamedResults["grammar_correction"]);
+          if (correctionObj && typeof correctionObj === 'object' && correctionObj.needs_correction && correctionObj.corrections) {
+            finalFullContent += `\n\n<lumiaooc name="Grammar Checker">${correctionObj.corrections}</lumiaooc>`;
+          } else if (typeof correctionObj === 'string' && correctionObj.trim()) {
+            finalFullContent += `\n\n<lumiaooc name="Grammar Checker">${correctionObj.trim()}</lumiaooc>`;
+          }
+        } catch (e) {
+          if (lifecycle.councilNamedResults["grammar_correction"].trim()) {
+             finalFullContent += `\n\n<lumiaooc name="Grammar Checker">${lifecycle.councilNamedResults["grammar_correction"]}</lumiaooc>`;
+          }
+        }
+      }
+
       const fullAssistantOutput = fullReasoning
-        ? `${cotDelimiters.prefix}${fullReasoning}${cotDelimiters.suffix}\n${fullContent}`
-        : fullContent;
+        ? `${cotDelimiters.prefix}${fullReasoning}${cotDelimiters.suffix}\n${finalFullContent}`
+        : finalFullContent;
 
       const inlineContextMessages = [
         ...generationMessages,
