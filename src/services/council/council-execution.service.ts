@@ -1276,7 +1276,7 @@ export function formatDeliberation(
   for (const r of results) {
     if (!r.success) continue;
     const toolDef = tools.get(r.toolName);
-    if (toolDef?.resultVariable && toolDef.storeInDeliberation === false) continue;
+    if (toolDef?.storeInDeliberation === false) continue;
 
     const existing = byMember.get(r.memberName) || [];
     existing.push(r);
