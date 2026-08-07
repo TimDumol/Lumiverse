@@ -339,6 +339,8 @@ export default function InputArea({ chatId, onNavigateHome, onOpenChatFind }: In
   const personaTagBindings = useStore((s) => s.personaTagBindings)
   const messages = useStore((s) => s.messages)
   const addMessage = useStore((s) => s.addMessage)
+  const runGrammarCheck = useStore((s) => s.runGrammarCheck)
+  const autoGrammarCheck = useStore((s) => s.autoGrammarCheck)
   const updateMessage = useStore((s) => s.updateMessage)
   const beginStreaming = useStore((s) => s.beginStreaming)
   const startStreaming = useStore((s) => s.startStreaming)
@@ -1668,6 +1670,7 @@ export default function InputArea({ chatId, onNavigateHome, onOpenChatFind }: In
         extra: Object.keys(extra).length > 0 ? extra : undefined,
       })
       addMessage(msg)
+      if (autoGrammarCheck && msg.is_user) runGrammarCheck(msg.id).catch(console.error)
       toast.info(t('toast.messageQueued'), { duration: 1500 })
     } catch (err: any) {
       restoreRegexSelections(
@@ -1825,6 +1828,7 @@ export default function InputArea({ chatId, onNavigateHome, onOpenChatFind }: In
         regexAppendsCommitted = true
         // Optimistically add to store so it appears immediately
         addMessage(msg)
+        if (autoGrammarCheck && msg.is_user) runGrammarCheck(msg.id).catch(console.error)
         // Show streaming state immediately so stop button appears during assembly
         beginStreaming()
         const res = await generateApi.start(genOpts)

@@ -468,6 +468,7 @@ export interface SettingsSlice {
   grammarConnectionId: string | null
   grammarModel: string | null
   grammarPrompt: string
+  autoGrammarCheck: boolean
   minimalUseFullAvatar: boolean
   bubbleUserAlign: 'left' | 'right'
   bubbleDisableHover: boolean

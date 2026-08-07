@@ -32,6 +32,7 @@ import { ExpandableTextarea } from '@/components/shared/ExpandedTextEditor'
 import { useStore } from '@/store'
 import { spindleApi } from '@/api/spindle'
 import { connectionsApi } from '@/api/connections'
+import { fetchConnectionModels } from '@/api/connectionModels'
 import { embeddingsApi } from '@/api/embeddings'
 import { imagesApi } from '@/api/images'
 import { settingsApi } from '@/api/settings'
@@ -718,6 +719,61 @@ function CompletionSoundUploader({ disabled, current, onChange, onError, onSucce
   )
 }
 
+
+function GrammarModelField() {
+  const grammarConnectionId = useStore((s) => s.grammarConnectionId)
+  const grammarModel = useStore((s) => s.grammarModel)
+  const setSetting = useStore((s) => s.setSetting)
+  const { t } = useTranslation('settings')
+
+  const [models, setModels] = useState<string[]>([])
+  const [modelLabels, setModelLabels] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(false)
+
+  const fetchModels = useCallback(async () => {
+    if (!grammarConnectionId) {
+      setModels([])
+      setModelLabels({})
+      return
+    }
+    setLoading(true)
+    try {
+      const result = await fetchConnectionModels('llm', grammarConnectionId)
+      setModels(result.models)
+      setModelLabels(result.labels || {})
+    } catch (err) {
+      console.error('Failed to fetch grammar models', err)
+      setModels([])
+      setModelLabels({})
+    } finally {
+      setLoading(false)
+    }
+  }, [grammarConnectionId])
+
+  useEffect(() => {
+    fetchModels()
+  }, [fetchModels])
+
+  return (
+    <FormField label="Grammar Model Name">
+      <ModelCombobox
+        value={grammarModel || ''}
+        onChange={(val) => setSetting('grammarModel', val)}
+        placeholder="E.g. gpt-4o-mini (leave blank for connection default)"
+        models={models}
+        modelLabels={modelLabels}
+        loading={loading}
+        onRefresh={fetchModels}
+        autoRefreshOnFocus
+        refreshKey={grammarConnectionId || undefined}
+        disabled={!grammarConnectionId}
+        emptyMessage={grammarConnectionId ? "No models returned by this connection." : "Select a connection first."}
+        browseHint={grammarConnectionId ? "Browse available models" : "Select a connection above to browse models"}
+      />
+    </FormField>
+  )
+}
+
 function ChatSettings() {
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('common')
@@ -1096,14 +1152,9 @@ function ChatSettings() {
         />
       </FormField>
 
-      <FormField label="Grammar Model Name">
-        <TextInput
-          value={useStore((s) => s.grammarModel) || ''}
-          onChange={(val) => setSetting('grammarModel', val)}
-          placeholder="E.g. gpt-4o-mini (leave blank for connection default)"
-          disabled={!useStore((s) => s.grammarConnectionId)}
-        />
-      </FormField>
+
+      <GrammarModelField />
+
 
       <FormField label="Custom Grammar Prompt">
         <ExpandableTextarea
@@ -1114,6 +1165,14 @@ function ChatSettings() {
           title="Custom Grammar Prompt"
         />
       </FormField>
+
+
+      <Toggle.Checkbox
+        checked={useStore((s) => s.autoGrammarCheck ?? false)}
+        onChange={(checked) => setSetting('autoGrammarCheck', checked)}
+        label="Auto Grammar Check"
+        hint="Automatically run grammar check after every message you send."
+      />
 
 <h3 id={sectionAnchorId('chat', 'swipe')} className={styles.sectionTitle} style={{ marginTop: 12 }}>{t('chat.swipeTitle')}</h3>
       <p className={styles.helperText}>

@@ -459,6 +459,7 @@ export const createSettingsSlice: StateCreator<AppStore, [], [], SettingsSlice> 
   grammarConnectionId: null,
     grammarModel: null,
     grammarPrompt: '',
+    autoGrammarCheck: false,
     minimalUseFullAvatar: false,
   bubbleUserAlign: 'right',
   bubbleDisableHover: false,
