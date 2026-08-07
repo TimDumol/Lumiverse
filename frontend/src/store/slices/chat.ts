@@ -2,6 +2,8 @@ import type { StateCreator } from 'zustand'
 import type { ChatSlice } from '@/types/store'
 import type { Message } from '@/types/api'
 import { settingsApi } from '@/api/settings'
+import { chatsApi } from '@/api/chats'
+import { generateApi } from '@/api/generate'
 
 export const createChatSlice: StateCreator<ChatSlice> = (set, get) => {
   const LOCAL_STREAM_PLACEHOLDER_PREFIX = '__stream_placeholder_'
@@ -517,7 +519,64 @@ export const createChatSlice: StateCreator<ChatSlice> = (set, get) => {
 
     clearMessageSelection: () => set({ selectedMessageIds: [] }),
 
-    selectMessageRange: (fromId, toId) => set((state) => {
+
+    runGrammarCheck: async (messageId: string) => {
+      const state = get()
+      const msg = state.messages.find(m => m.id === messageId)
+      if (!msg) return
+
+      // Find the LLM connection (prefer specific grammar config if available, otherwise default)
+      const stateAny = get() as any
+      const settings = stateAny.settings || {}
+
+      let connectionId = settings.grammarConnectionId
+      let provider = "default"
+      let model = ""
+
+      if (connectionId) {
+        const conn = stateAny.connections?.[connectionId]
+        if (conn) {
+          provider = conn.provider
+          model = settings.grammarModel || conn.model || ""
+        } else {
+          connectionId = null // fallback
+        }
+      }
+
+      if (!connectionId) {
+        const llmOrder = stateAny.connectionsOrder?.llm || []
+        connectionId = llmOrder.length > 0 ? llmOrder[0] : null
+        const conn = stateAny.connections?.[connectionId]
+        if (conn) {
+          provider = conn.provider
+          model = conn.model || ""
+        }
+      }
+
+      if (!connectionId) {
+        console.error("[runGrammarCheck] No LLM connection found")
+        return
+      }
+
+      const prompt = settings.grammarPrompt
+
+      // Fetch grammar check result
+      try {
+        const response = await generateApi.grammarCheck(msg.content, provider, model, connectionId, prompt)
+        if (response.content) {
+          const newExtra = { ...msg.extra, grammar_check: response.content }
+          // Update database
+          await chatsApi.updateMessage(msg.chat_id, msg.id, { extra: newExtra })
+          // Update state
+          get().updateMessage(msg.id, { extra: newExtra })
+        } else if (response.error) {
+          console.error("[runGrammarCheck] Failed:", response.error)
+        }
+      } catch (err) {
+        console.error("[runGrammarCheck] Error during generation:", err)
+      }
+    },
+selectMessageRange: (fromId, toId) => set((state) => {
       const fromIdx = state.messages.findIndex((m) => m.id === fromId)
       const toIdx = state.messages.findIndex((m) => m.id === toId)
       if (fromIdx < 0 || toIdx < 0) return state

@@ -69,6 +69,7 @@ export interface MinimalMessageDefaultProps {
   handleToggleContextAnchor: () => void
   handleFork: () => void
   handlePromptBreakdown: () => void
+  handleGrammarCheck: () => void
 }
 
 function formatMetaDate(timestamp: number) {
@@ -180,7 +181,7 @@ export default function MinimalMessageDefault({
   isUser, isActivelyStreaming, displayContent, reasoning, reasoningDuration, reasoningStartedAt,
   tokenCount, generationMetrics, avatarUrl, fullAvatarUrl, displayAvatarUrl, displayName, macroUserName, isHidden, isContextAnchor,
   handleEdit, handleSaveEdit, handleCancelEdit, handleDelete, handleToggleHidden, handleToggleContextAnchor,
-  handleFork, handlePromptBreakdown,
+  handleFork, handlePromptBreakdown, handleGrammarCheck,
 }: MinimalMessageDefaultProps) {
   const { t } = useTranslation('chat')
   const { t: tc } = useTranslation('common')
@@ -430,6 +431,13 @@ export default function MinimalMessageDefault({
             so its grid-template-rows: 0fr ↔ 1fr transition has somewhere
             to animate from. Renders zero-height when no audio, transitions
             smoothly when audio attaches/detaches. */}
+
+          {message.extra?.grammar_check && !isEditing && (
+            <div className={styles.grammarCheckBubble} style={{ marginTop: '0.5rem', padding: '0.75rem', backgroundColor: 'var(--color-bg-2)', borderRadius: '0.5rem', fontSize: '0.9em', borderLeft: '3px solid var(--color-primary)', whiteSpace: 'pre-wrap' }}>
+              <strong style={{ opacity: 0.8, fontSize: '0.85em', textTransform: 'uppercase' }}>Grammar Suggestion</strong><br />
+              {message.extra.grammar_check}
+            </div>
+          )}
         {renderAudioSlot && (
           <MessageAudioSlot
             audio={audioAttachment}
@@ -460,6 +468,7 @@ export default function MinimalMessageDefault({
             onToggleHidden={handleToggleHidden}
             onToggleContextAnchor={handleToggleContextAnchor}
             onFork={handleFork}
+            onGrammarCheck={handleGrammarCheck}
             onPromptBreakdown={!isUser ? handlePromptBreakdown : undefined}
             onPlay={canPlay ? togglePlayback : undefined}
             isPlaying={isPlaying}

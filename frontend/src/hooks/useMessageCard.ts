@@ -427,6 +427,12 @@ export function useMessageCard(message: Message, chatId: string) {
     }
   }, [chatId, isContextAnchor, message.id, message.extra, setActiveChatMetadata, updateMessage])
 
+
+  const handleGrammarCheck = useCallback(() => {
+    if (!message.id) return
+    runGrammarCheck(message.id).catch(console.error)
+  }, [message.id, runGrammarCheck])
+
   const handleFork = useCallback(() => {
     openModal('confirm', {
       title: tc('fork.title'),
@@ -529,5 +535,6 @@ export function useMessageCard(message: Message, chatId: string) {
     handleToggleHidden,
     handleToggleContextAnchor,
     handleFork,
+    handleGrammarCheck,
   }
 }

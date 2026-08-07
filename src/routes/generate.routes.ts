@@ -297,4 +297,30 @@ app.post("/batch", localhostOnly, async (c) => {
   return c.json({ results });
 });
 
+
+app.post("/grammar-check", async (c) => {
+  const userId = c.get("userId");
+  const body = await c.req.json();
+  if (!body.message) return c.json({ error: "message is required" }, 400);
+
+  const systemPrompt = body.prompt || "You are a helpful grammar checker. Correct any grammatical, spelling, or punctuation errors in the provided text. Return ONLY the corrected text, with no conversational filler, markdown formatting blocks, or explanations. If the text is already correct, return it exactly as provided.";
+
+  try {
+    const result = await svc.rawGenerate(userId, {
+      provider: body.provider,
+      model: body.model,
+      connection_id: body.connection_id,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: body.message }
+      ]
+    });
+    return c.json(result);
+  } catch (err: any) {
+    const msg = describeProviderError(err, "Grammar check failed");
+    const status = msg.includes("Unknown provider") || msg.includes("No API key") ? 400 : 502;
+    return c.json({ error: msg }, status);
+  }
+});
+
 export { app as generateRoutes };

@@ -190,6 +190,7 @@ export interface MessageAttachment {
 
 // ---- Message ----
 export interface MessageExtra {
+  grammar_check?: string;
   persona_id?: string;
   /** Set by the backend prompt assembler when a user_append or assistant_append
    *  Loom block injects content into this message. Messages with this tag are

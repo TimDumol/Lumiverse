@@ -1,4 +1,4 @@
-import { Pencil, Trash2, Copy, Check, BarChart3, EyeOff, Eye, Volume2, Square, Anchor } from 'lucide-react'
+import { Pencil, Trash2, Copy, Check, BarChart3, EyeOff, Eye, Volume2, Square, Anchor, SpellCheck2 } from 'lucide-react'
 import { IconGitFork } from '@tabler/icons-react'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +12,7 @@ interface MessageActionsProps {
   onToggleHidden: () => void
   onToggleContextAnchor: () => void
   onFork: () => void
+  onGrammarCheck?: () => void
   onPromptBreakdown?: () => void
   onPlay?: () => void
   isPlaying?: boolean
@@ -36,6 +37,7 @@ export default function MessageActions({
   onToggleHidden,
   onToggleContextAnchor,
   onFork,
+  onGrammarCheck,
   onPromptBreakdown,
   onPlay,
   isPlaying,
@@ -112,6 +114,11 @@ export default function MessageActions({
       >
         <Anchor size={13} />
       </Button>
+      {onGrammarCheck && (
+        <Button size="icon-sm" variant="ghost" onClick={onGrammarCheck} title={t('messageActions.grammarCheck')} aria-label={t('messageActions.grammarCheck')}>
+          <SpellCheck2 size={13} />
+        </Button>
+      )}
       <Button size="icon-sm" variant="ghost" onClick={onFork} title={t('messageActions.fork')} aria-label={t('messageActions.forkAria')}>
         <IconGitFork size={13} />
       </Button>

@@ -70,6 +70,7 @@ export interface BubbleMessageDefaultProps {
   handleToggleContextAnchor: () => void
   handleFork: () => void
   handlePromptBreakdown: () => void
+  handleGrammarCheck: () => void
 }
 
 function formatMetaDate(timestamp: number) {
@@ -181,7 +182,7 @@ export default function BubbleMessageDefault({
   isUser, isActivelyStreaming, displayContent, reasoning, reasoningDuration, reasoningStartedAt,
   tokenCount, generationMetrics, avatarUrl, fullAvatarUrl, displayAvatarUrl, displayName, macroUserName, isHidden, isContextAnchor, userLeft,
   handleEdit, handleSaveEdit, handleCancelEdit, handleDelete, handleToggleHidden, handleToggleContextAnchor,
-  handleFork, handlePromptBreakdown,
+  handleFork, handlePromptBreakdown, handleGrammarCheck,
 }: BubbleMessageDefaultProps) {
   const { t } = useTranslation('chat')
   const { t: tc } = useTranslation('common')
@@ -467,6 +468,14 @@ export default function BubbleMessageDefault({
           <SwipeControls message={message} chatId={chatId} variant="bubble" />
         )}
 
+        {message.extra?.grammar_check && !isEditing && (
+          <div className={styles.grammarCheckBubble} style={{ marginTop: '0.5rem', padding: '0.75rem', backgroundColor: 'var(--color-bg-2)', borderRadius: '0.5rem', fontSize: '0.9em', borderLeft: '3px solid var(--color-primary)', whiteSpace: 'pre-wrap' }}>
+            <strong style={{ opacity: 0.8, fontSize: '0.85em', textTransform: 'uppercase' }}>Grammar Suggestion</strong><br />
+            {message.extra.grammar_check}
+          </div>
+        )}
+
+
         {message.index_in_chat === 0 && !isUser && !isEditing && (
           <GreetingNav message={message} chatId={chatId} variant="bubble" />
         )}
@@ -479,6 +488,7 @@ export default function BubbleMessageDefault({
           onToggleHidden={handleToggleHidden}
           onToggleContextAnchor={handleToggleContextAnchor}
           onFork={handleFork}
+          onGrammarCheck={handleGrammarCheck}
           onPromptBreakdown={!isUser ? handlePromptBreakdown : undefined}
           onPlay={canPlay ? togglePlayback : undefined}
           isPlaying={isPlaying}

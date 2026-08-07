@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Copy, Check, Pencil, Trash2, EyeOff, Eye, BarChart3, Volume2, Square, Anchor } from 'lucide-react'
+import { Copy, Check, Pencil, Trash2, EyeOff, Eye, BarChart3, Volume2, Square, Anchor, SpellCheck2 } from 'lucide-react'
 import { IconGitFork } from '@tabler/icons-react'
 import { copyTextToClipboard } from '@/lib/clipboard'
 import styles from './BubbleActions.module.css'
@@ -12,6 +12,7 @@ interface BubbleActionsProps {
   onToggleHidden: () => void
   onToggleContextAnchor: () => void
   onFork: () => void
+  onGrammarCheck?: () => void
   onPromptBreakdown?: () => void
   onPlay?: () => void
   isPlaying?: boolean
@@ -33,6 +34,7 @@ export default function BubbleActions({
   onToggleHidden,
   onToggleContextAnchor,
   onFork,
+  onGrammarCheck,
   onPromptBreakdown,
   onPlay,
   isPlaying,
@@ -108,6 +110,11 @@ export default function BubbleActions({
       >
         <Anchor size={13} />
       </button>
+      {onGrammarCheck && (
+        <button type="button" onClick={onGrammarCheck} title={t('messageActions.grammarCheck')} aria-label={t('messageActions.grammarCheck')}>
+          <SpellCheck2 size={13} />
+        </button>
+      )}
       <button type="button" onClick={onFork} title={t('messageActions.fork')} aria-label={t('messageActions.forkAria')}>
         <IconGitFork size={13} />
       </button>

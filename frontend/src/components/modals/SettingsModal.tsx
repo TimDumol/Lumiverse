@@ -24,7 +24,7 @@ import { CloseButton } from '@/components/shared/CloseButton'
 import LanguageSwitcher from '@/components/shared/LanguageSwitcher'
 import { useTranslation } from 'react-i18next'
 import { translateSettingsField } from '@/lib/i18n/resolveLabel'
-import { Button, TextInput } from '@/components/shared/FormComponents'
+import { Button, TextInput, FormField } from '@/components/shared/FormComponents'
 import NumericInput from '@/components/shared/NumericInput'
 import { Toggle } from '@/components/shared/Toggle'
 import { spinClass } from '@/components/shared/Spinner'
@@ -2991,6 +2991,42 @@ function AdvancedSettings() {
       <CollapsibleSection title={t('advanced.imageOptimization')} defaultExpanded={false}>
         <ImageOptimizationSettings />
       </CollapsibleSection>
+            <CollapsibleSection id={sectionAnchorId('chat', 'grammar')} title="Grammar Checking" initiallyOpen>
+              <div className={styles.sectionBody}>
+                <FormField label="Grammar Model Override">
+                  <ModelCombobox
+                    connections={connections}
+                    connectionOrder={connectionsOrder}
+                    type="llm"
+                    value={settings.grammarConnectionId}
+                    onChange={(val) => {
+                      updateSettings({ grammarConnectionId: val, grammarModel: null })
+                    }}
+                    emptyMessage="Select LLM Connection"
+                    browseHint="Choose a model connection for grammar checking"
+                  />
+                </FormField>
+
+                <FormField label="Grammar Model Name" subLabel="Leave blank to use connection default">
+                  <TextInput
+                    value={settings.grammarModel || ''}
+                    onChange={(e) => updateSettings({ grammarModel: e.target.value })}
+                    placeholder="E.g. gpt-4o-mini"
+                    disabled={!settings.grammarConnectionId}
+                  />
+                </FormField>
+
+                <FormField label="Custom Grammar Prompt" subLabel="Override the default system prompt for grammar checking">
+                  <ExpandableTextarea
+                    value={settings.grammarPrompt || ''}
+                    onChange={(e) => updateSettings({ grammarPrompt: e.target.value })}
+                    placeholder="You are a helpful grammar checker..."
+                    minRows={3}
+                  />
+                </FormField>
+              </div>
+            </CollapsibleSection>
+
 
       {/* Long-Term Memory accordion */}
       <CollapsibleSection title={t('advanced.longTermMemory')} defaultExpanded>
