@@ -78,6 +78,7 @@ export function useMessageCard(message: Message, chatId: string) {
   const mpRoomId = useStore((s) => s.mpRoomId)
   const mpIsHost = useStore((s) => s.mpIsHost)
   const mpCharacterAvatar = useStore((s) => s.mpCharacterAvatar)
+  const runGrammarCheck = useStore((s) => s.runGrammarCheck)
   const autoParse = useStore((s) => s.reasoningSettings.autoParse)
   const activeChatAvatarId = useStore((s) => s.activeChatAvatarId)
   const activeChatMetadata = useStore((s) => s.activeChatMetadata)

@@ -2,7 +2,7 @@ import type { StateCreator } from 'zustand'
 import type { ChatSlice } from '@/types/store'
 import type { Message } from '@/types/api'
 import { settingsApi } from '@/api/settings'
-import { chatsApi } from '@/api/chats'
+import { chatsApi, messagesApi } from '@/api/chats'
 import { generateApi } from '@/api/generate'
 
 export const createChatSlice: StateCreator<ChatSlice> = (set, get) => {
@@ -527,9 +527,8 @@ export const createChatSlice: StateCreator<ChatSlice> = (set, get) => {
 
       // Find the LLM connection (prefer specific grammar config if available, otherwise default)
       const stateAny = get() as any
-      const settings = stateAny.settings || {}
 
-      let connectionId = settings.grammarConnectionId
+      let connectionId = stateAny.grammarConnectionId
       let provider = "default"
       let model = ""
 
@@ -537,7 +536,7 @@ export const createChatSlice: StateCreator<ChatSlice> = (set, get) => {
         const conn = stateAny.connections?.[connectionId]
         if (conn) {
           provider = conn.provider
-          model = settings.grammarModel || conn.model || ""
+          model = stateAny.grammarModel || conn.model || ""
         } else {
           connectionId = null // fallback
         }
@@ -558,7 +557,7 @@ export const createChatSlice: StateCreator<ChatSlice> = (set, get) => {
         return
       }
 
-      const prompt = settings.grammarPrompt
+      const prompt = stateAny.grammarPrompt
 
       // Fetch grammar check result
       try {
@@ -566,9 +565,9 @@ export const createChatSlice: StateCreator<ChatSlice> = (set, get) => {
         if (response.content) {
           const newExtra = { ...msg.extra, grammar_check: response.content }
           // Update database
-          await chatsApi.updateMessage(msg.chat_id, msg.id, { extra: newExtra })
+          await messagesApi.update(msg.chat_id, msg.id, { extra: newExtra } as any)
           // Update state
-          get().updateMessage(msg.id, { extra: newExtra })
+          get().updateMessage(msg.id, { extra: newExtra } as any)
         } else if (response.error) {
           console.error("[runGrammarCheck] Failed:", response.error)
         }

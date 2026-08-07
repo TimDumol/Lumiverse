@@ -55,6 +55,7 @@ import McpServerSettings from '@/components/settings/mcp-servers/McpServerSettin
 import DataPortability from '@/components/settings/DataPortability'
 import CollapsibleSection from '@/components/shared/CollapsibleSection'
 import ModelCombobox from '@/components/panels/connection-manager/ModelCombobox'
+import ConnectionSelect from '@/components/shared/ConnectionSelect'
 import { getVisibleSettingsTabs, sectionAnchorId } from '@/lib/settings-tab-registry'
 import SettingsSearch from './SettingsSearch'
 import styles from './SettingsModal.module.css'
@@ -1077,7 +1078,44 @@ function ChatSettings() {
         hint={t('chat.preventDroppedMessageWarningHint')}
       />
 
-      <h3 id={sectionAnchorId('chat', 'swipe')} className={styles.sectionTitle} style={{ marginTop: 12 }}>{t('chat.swipeTitle')}</h3>
+
+      <h3 id={sectionAnchorId('chat', 'grammar')} className={styles.sectionTitle} style={{ marginTop: 12 }}>Grammar Checking</h3>
+      <p className={styles.helperText}>Configure the LLM and prompt used for the Grammar Checking message action.</p>
+
+      <FormField label="Grammar Model Connection" >
+        <ConnectionSelect
+          kind="llm"
+          value={useStore((s) => s.grammarConnectionId) || ''}
+          onChange={(val) => {
+            setSetting('grammarConnectionId', val)
+            setSetting('grammarModel', null)
+          }}
+          clearable
+          clearLabel="Use Default Connection"
+          placeholder="Use Default Connection"
+        />
+      </FormField>
+
+      <FormField label="Grammar Model Name">
+        <TextInput
+          value={useStore((s) => s.grammarModel) || ''}
+          onChange={(val) => setSetting('grammarModel', val)}
+          placeholder="E.g. gpt-4o-mini (leave blank for connection default)"
+          disabled={!useStore((s) => s.grammarConnectionId)}
+        />
+      </FormField>
+
+      <FormField label="Custom Grammar Prompt">
+        <ExpandableTextarea
+          value={useStore((s) => s.grammarPrompt) || ''}
+          onChange={(val) => setSetting('grammarPrompt', val)}
+          placeholder="You are a helpful grammar checker..."
+          rows={3}
+          title="Custom Grammar Prompt"
+        />
+      </FormField>
+
+<h3 id={sectionAnchorId('chat', 'swipe')} className={styles.sectionTitle} style={{ marginTop: 12 }}>{t('chat.swipeTitle')}</h3>
       <p className={styles.helperText}>
         {t('chat.swipeHelper')}
       </p>
@@ -2991,41 +3029,7 @@ function AdvancedSettings() {
       <CollapsibleSection title={t('advanced.imageOptimization')} defaultExpanded={false}>
         <ImageOptimizationSettings />
       </CollapsibleSection>
-            <CollapsibleSection id={sectionAnchorId('chat', 'grammar')} title="Grammar Checking" initiallyOpen>
-              <div className={styles.sectionBody}>
-                <FormField label="Grammar Model Override">
-                  <ModelCombobox
-                    connections={connections}
-                    connectionOrder={connectionsOrder}
-                    type="llm"
-                    value={settings.grammarConnectionId}
-                    onChange={(val) => {
-                      updateSettings({ grammarConnectionId: val, grammarModel: null })
-                    }}
-                    emptyMessage="Select LLM Connection"
-                    browseHint="Choose a model connection for grammar checking"
-                  />
-                </FormField>
 
-                <FormField label="Grammar Model Name" subLabel="Leave blank to use connection default">
-                  <TextInput
-                    value={settings.grammarModel || ''}
-                    onChange={(e) => updateSettings({ grammarModel: e.target.value })}
-                    placeholder="E.g. gpt-4o-mini"
-                    disabled={!settings.grammarConnectionId}
-                  />
-                </FormField>
-
-                <FormField label="Custom Grammar Prompt" subLabel="Override the default system prompt for grammar checking">
-                  <ExpandableTextarea
-                    value={settings.grammarPrompt || ''}
-                    onChange={(e) => updateSettings({ grammarPrompt: e.target.value })}
-                    placeholder="You are a helpful grammar checker..."
-                    minRows={3}
-                  />
-                </FormField>
-              </div>
-            </CollapsibleSection>
 
 
       {/* Long-Term Memory accordion */}
