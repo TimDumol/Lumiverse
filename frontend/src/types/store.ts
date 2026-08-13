@@ -98,6 +98,7 @@ export interface ChatSlice {
   toggleMessageSelect: (id: string) => void
   selectAllMessages: () => void
   clearMessageSelection: () => void
+  runGrammarCheck: (messageId: string) => Promise<void>
   selectMessageRange: (fromId: string, toId: string) => void
 }
 
@@ -464,6 +465,10 @@ export interface SettingsSlice {
   personasPerPage: number
   messagesPerPage: number
   chatSheldDisplayMode: 'minimal' | 'immersive' | 'bubble'
+  grammarConnectionId: string | null
+  grammarModel: string | null
+  grammarPrompt: string
+  autoGrammarCheck: boolean
   minimalUseFullAvatar: boolean
   bubbleUserAlign: 'left' | 'right'
   bubbleDisableHover: boolean

@@ -28,7 +28,7 @@ export default function BubbleMessage({ message, chatId, depth = 0, isSelectMode
     isEditing, editContent, setEditContent, editReasoning, setEditReasoning, showReasoningEditor,
     isUser, isLastMessage, isActivelyStreaming, displayContent, reasoning, reasoningDuration, reasoningStartedAt,
     tokenCount, generationMetrics, avatarUrl, fullAvatarUrl, avatar, displayName, macroUserName, isHidden, isContextAnchor,
-    handleEdit, handleSaveEdit, handleCancelEdit, handleDelete, handleToggleHidden, handleToggleContextAnchor, handleFork,
+    handleEdit, handleSaveEdit, handleCancelEdit, handleDelete, handleToggleHidden, handleToggleContextAnchor, handleFork, handleGrammarCheck,
   } = useMessageCard(message, chatId)
 
   const openModal = useStore((s) => s.openModal)
@@ -93,6 +93,7 @@ export default function BubbleMessage({ message, chatId, depth = 0, isSelectMode
       toggleHidden: handleToggleHidden,
       toggleContextAnchor: handleToggleContextAnchor,
       fork: handleFork,
+      grammarCheck: handleGrammarCheck,
       promptBreakdown: handlePromptBreakdown,
       swipeLeft: () => {},
       swipeRight: () => {},
@@ -103,7 +104,7 @@ export default function BubbleMessage({ message, chatId, depth = 0, isSelectMode
     isLastMessage, tokenCount, displayContent, reasoning, reasoningDuration,
     isEditing, editContent, editReasoning, setEditContent, setEditReasoning,
     handleSaveEdit, handleCancelEdit, handleEdit, handleDelete, handleToggleHidden, handleToggleContextAnchor,
-    handleFork, handlePromptBreakdown,
+    handleFork, handlePromptBreakdown, handleGrammarCheck,
   ])
 
   // ── Host slots: trusted built-in elements an override renders via <Content />,
@@ -146,7 +147,7 @@ export default function BubbleMessage({ message, chatId, depth = 0, isSelectMode
     isUser, isActivelyStreaming, displayContent, reasoning, reasoningDuration, reasoningStartedAt,
     tokenCount, generationMetrics, avatarUrl, fullAvatarUrl, displayAvatarUrl, displayName, macroUserName, isHidden, isContextAnchor, userLeft,
     handleEdit, handleSaveEdit, handleCancelEdit, handleDelete, handleToggleHidden, handleToggleContextAnchor,
-    handleFork, handlePromptBreakdown,
+    handleFork, handlePromptBreakdown, handleGrammarCheck,
   }
 
   return useComponentOverride('BubbleMessage', BubbleMessageDefault, overrideProps, defaultProps, hostSlots)

@@ -94,6 +94,7 @@ export const SETTINGS_TABS: SettingsTabEntry[] = [
       { key: 'input', titleKey: 'chat.inputTitle', titleFallback: 'Input', keywords: ['input', 'composer', 'textarea', 'send', 'enter key'] },
       { key: 'regen', titleKey: 'chat.regenTitle', titleFallback: 'Regeneration Feedback', keywords: ['regeneration', 'regen', 'feedback', 'swipe regenerate'] },
       { key: 'messageInfo', titleKey: 'chat.messageInfoTitle', titleFallback: 'Message Info', keywords: ['message info', 'timestamp', 'token count', 'metadata'] },
+      { key: 'grammar', titleKey: 'chat.grammarTitle', titleFallback: 'Grammar Checking', keywords: ['grammar', 'spelling', 'check', 'correction', 'llm'] },
       { key: 'swipe', titleKey: 'chat.swipeTitle', titleFallback: 'Swipe Navigation', keywords: ['swipe', 'swipe navigation', 'alternate responses', 'variations'] },
     ],
     component: INLINE_SENTINEL,

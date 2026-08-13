@@ -306,6 +306,10 @@ export interface ActiveGenerationEntry {
 }
 
 export const generateApi = {
+  grammarCheck: (message: string, provider: string, model: string, connection_id?: string, prompt?: string) => {
+    return post<{ content: string; error?: string }>('/api/v1/generate/grammar-check', { message, provider, model, connection_id, prompt }, LONG)
+  },
+
   async start(request: GenerateRequest) {
     await flushSettingsNow()
     await flushPresetForGeneration(request.preset_id)

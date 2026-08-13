@@ -24,7 +24,7 @@ import { CloseButton } from '@/components/shared/CloseButton'
 import LanguageSwitcher from '@/components/shared/LanguageSwitcher'
 import { useTranslation } from 'react-i18next'
 import { translateSettingsField } from '@/lib/i18n/resolveLabel'
-import { Button, TextInput } from '@/components/shared/FormComponents'
+import { Button, TextInput, FormField } from '@/components/shared/FormComponents'
 import NumericInput from '@/components/shared/NumericInput'
 import { Toggle } from '@/components/shared/Toggle'
 import { spinClass } from '@/components/shared/Spinner'
@@ -32,6 +32,7 @@ import { ExpandableTextarea } from '@/components/shared/ExpandedTextEditor'
 import { useStore } from '@/store'
 import { spindleApi } from '@/api/spindle'
 import { connectionsApi } from '@/api/connections'
+import { fetchConnectionModels } from '@/api/connectionModels'
 import { embeddingsApi } from '@/api/embeddings'
 import { imagesApi } from '@/api/images'
 import { settingsApi } from '@/api/settings'
@@ -55,6 +56,7 @@ import McpServerSettings from '@/components/settings/mcp-servers/McpServerSettin
 import DataPortability from '@/components/settings/DataPortability'
 import CollapsibleSection from '@/components/shared/CollapsibleSection'
 import ModelCombobox from '@/components/panels/connection-manager/ModelCombobox'
+import ConnectionSelect from '@/components/shared/ConnectionSelect'
 import { getVisibleSettingsTabs, sectionAnchorId } from '@/lib/settings-tab-registry'
 import SettingsSearch from './SettingsSearch'
 import styles from './SettingsModal.module.css'
@@ -717,6 +719,61 @@ function CompletionSoundUploader({ disabled, current, onChange, onError, onSucce
   )
 }
 
+
+function GrammarModelField() {
+  const grammarConnectionId = useStore((s) => s.grammarConnectionId)
+  const grammarModel = useStore((s) => s.grammarModel)
+  const setSetting = useStore((s) => s.setSetting)
+  const { t } = useTranslation('settings')
+
+  const [models, setModels] = useState<string[]>([])
+  const [modelLabels, setModelLabels] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(false)
+
+  const fetchModels = useCallback(async () => {
+    if (!grammarConnectionId) {
+      setModels([])
+      setModelLabels({})
+      return
+    }
+    setLoading(true)
+    try {
+      const result = await fetchConnectionModels('llm', grammarConnectionId)
+      setModels(result.models)
+      setModelLabels(result.labels || {})
+    } catch (err) {
+      console.error('Failed to fetch grammar models', err)
+      setModels([])
+      setModelLabels({})
+    } finally {
+      setLoading(false)
+    }
+  }, [grammarConnectionId])
+
+  useEffect(() => {
+    fetchModels()
+  }, [fetchModels])
+
+  return (
+    <FormField label="Grammar Model Name">
+      <ModelCombobox
+        value={grammarModel || ''}
+        onChange={(val) => setSetting('grammarModel', val)}
+        placeholder="E.g. gpt-4o-mini (leave blank for connection default)"
+        models={models}
+        modelLabels={modelLabels}
+        loading={loading}
+        onRefresh={fetchModels}
+        autoRefreshOnFocus
+        refreshKey={grammarConnectionId || undefined}
+        disabled={!grammarConnectionId}
+        emptyMessage={grammarConnectionId ? "No models returned by this connection." : "Select a connection first."}
+        browseHint={grammarConnectionId ? "Browse available models" : "Select a connection above to browse models"}
+      />
+    </FormField>
+  )
+}
+
 function ChatSettings() {
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('common')
@@ -1077,7 +1134,47 @@ function ChatSettings() {
         hint={t('chat.preventDroppedMessageWarningHint')}
       />
 
-      <h3 id={sectionAnchorId('chat', 'swipe')} className={styles.sectionTitle} style={{ marginTop: 12 }}>{t('chat.swipeTitle')}</h3>
+
+      <h3 id={sectionAnchorId('chat', 'grammar')} className={styles.sectionTitle} style={{ marginTop: 12 }}>Grammar Checking</h3>
+      <p className={styles.helperText}>Configure the LLM and prompt used for the Grammar Checking message action.</p>
+
+      <FormField label="Grammar Model Connection" >
+        <ConnectionSelect
+          kind="llm"
+          value={useStore((s) => s.grammarConnectionId) || ''}
+          onChange={(val) => {
+            setSetting('grammarConnectionId', val)
+            setSetting('grammarModel', null)
+          }}
+          clearable
+          clearLabel="Use Default Connection"
+          placeholder="Use Default Connection"
+        />
+      </FormField>
+
+
+      <GrammarModelField />
+
+
+      <FormField label="Custom Grammar Prompt">
+        <ExpandableTextarea
+          value={useStore((s) => s.grammarPrompt) || ''}
+          onChange={(val) => setSetting('grammarPrompt', val)}
+          placeholder="You are a helpful grammar checker..."
+          rows={3}
+          title="Custom Grammar Prompt"
+        />
+      </FormField>
+
+
+      <Toggle.Checkbox
+        checked={useStore((s) => s.autoGrammarCheck ?? false)}
+        onChange={(checked) => setSetting('autoGrammarCheck', checked)}
+        label="Auto Grammar Check"
+        hint="Automatically run grammar check after every message you send."
+      />
+
+<h3 id={sectionAnchorId('chat', 'swipe')} className={styles.sectionTitle} style={{ marginTop: 12 }}>{t('chat.swipeTitle')}</h3>
       <p className={styles.helperText}>
         {t('chat.swipeHelper')}
       </p>
@@ -2991,6 +3088,8 @@ function AdvancedSettings() {
       <CollapsibleSection title={t('advanced.imageOptimization')} defaultExpanded={false}>
         <ImageOptimizationSettings />
       </CollapsibleSection>
+
+
 
       {/* Long-Term Memory accordion */}
       <CollapsibleSection title={t('advanced.longTermMemory')} defaultExpanded>

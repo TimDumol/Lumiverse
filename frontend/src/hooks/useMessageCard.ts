@@ -78,6 +78,7 @@ export function useMessageCard(message: Message, chatId: string) {
   const mpRoomId = useStore((s) => s.mpRoomId)
   const mpIsHost = useStore((s) => s.mpIsHost)
   const mpCharacterAvatar = useStore((s) => s.mpCharacterAvatar)
+  const runGrammarCheck = useStore((s) => s.runGrammarCheck)
   const autoParse = useStore((s) => s.reasoningSettings.autoParse)
   const activeChatAvatarId = useStore((s) => s.activeChatAvatarId)
   const activeChatMetadata = useStore((s) => s.activeChatMetadata)
@@ -427,6 +428,12 @@ export function useMessageCard(message: Message, chatId: string) {
     }
   }, [chatId, isContextAnchor, message.id, message.extra, setActiveChatMetadata, updateMessage])
 
+
+  const handleGrammarCheck = useCallback(() => {
+    if (!message.id) return
+    runGrammarCheck(message.id).catch(console.error)
+  }, [message.id, runGrammarCheck])
+
   const handleFork = useCallback(() => {
     openModal('confirm', {
       title: tc('fork.title'),
@@ -529,5 +536,6 @@ export function useMessageCard(message: Message, chatId: string) {
     handleToggleHidden,
     handleToggleContextAnchor,
     handleFork,
+    handleGrammarCheck,
   }
 }
